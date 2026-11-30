@@ -2,5 +2,9 @@ package com.fungame.songquiz.domain.report;
 
 public interface ReportNotifier {
 
-    void notifyReport(Report report);
+    default void notifyReport(Report report) {
+        notifyReport(report, null);
+    }
+
+    void notifyReport(Report report, ReportAutoFixOutcome outcome);
 }

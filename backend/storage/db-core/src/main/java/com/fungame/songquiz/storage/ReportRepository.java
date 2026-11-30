@@ -35,4 +35,6 @@ public interface ReportRepository extends JpaRepository<ReportEntity, Long> {
             + " left join fetch r.comments c left join fetch c.author"
             + " where r.id = :id")
     Optional<ReportEntity> findByIdWithComments(@Param("id") Long id);
+
+    List<ReportEntity> findAllByContentIdAndReasonAndStatus(Long contentId, ReportReason reason, ReportStatus status);
 }

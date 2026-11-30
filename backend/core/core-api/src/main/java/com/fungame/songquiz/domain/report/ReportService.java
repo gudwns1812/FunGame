@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +25,7 @@ public class ReportService {
     private final GameSessionManager gameSessionManager;
     private final ReportReader reportReader;
     private final ReportWriter reportWriter;
-    private final ReportNotifier reportNotifier;
+    private final ReportPostProcessor reportPostProcessor;
     private final Clock clock;
 
     public void receive(Long memberId, ReportCommand command) {
@@ -37,7 +39,7 @@ public class ReportService {
         Long reportId = reportWriter.append(report);
 
         if (!alreadyFiled) {
-            reportNotifier.notifyReport(report.withId(reportId));
+            reportPostProcessor.process(report.withId(reportId));
         }
     }
 
@@ -61,6 +63,24 @@ public class ReportService {
         report.changeStatus(status);
 
         reportWriter.changeStatus(report);
+    }
+
+    public int processPendingAutoFixes() {
+        Map<String, Report> deduplicated = new LinkedHashMap<>();
+        for (Report report : reportReader.findAll(ReportStatus.OPEN)) {
+            if (!ReportAutoFixService.isEligible(report)) {
+                continue;
+            }
+            String key = report.getContext().contentId() + ":" + report.getReason().name();
+            deduplicated.putIfAbsent(key, report);
+        }
+
+        List<Report> targets = List.copyOf(deduplicated.values());
+        if (!targets.isEmpty()) {
+            reportPostProcessor.processBatch(targets);
+        }
+
+        return targets.size();
     }
 
     private boolean alreadyFiled(Long memberId, Report report) {

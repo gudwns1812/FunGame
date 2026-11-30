@@ -30,6 +30,7 @@ spring:
       - classpath:client-mail.yml
       - classpath:client-discord.yml
       - classpath:client-gemini.yml
+      - classpath:client-youtube.yml
       - classpath:monitoring.yml
 server:
   shutdown: graceful

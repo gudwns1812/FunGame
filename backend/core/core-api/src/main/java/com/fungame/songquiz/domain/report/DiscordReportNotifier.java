@@ -4,7 +4,6 @@ import com.fungame.songquiz.client.discord.DiscordEmbed;
 import com.fungame.songquiz.client.discord.DiscordWebhookSender;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,10 +15,9 @@ public class DiscordReportNotifier implements ReportNotifier {
 
     private final DiscordWebhookSender webhookSender;
 
-    @Async
     @Override
-    public void notifyReport(Report report) {
-        webhookSender.send(embedOf(ReportSummary.of(report)));
+    public void notifyReport(Report report, ReportAutoFixOutcome outcome) {
+        webhookSender.send(embedOf(ReportSummary.of(report, outcome)));
     }
 
     private static DiscordEmbed embedOf(ReportSummary summary) {

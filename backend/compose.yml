@@ -22,6 +22,9 @@ x-backend-env: &backend-env
   # 영어 제목의 한글 독음을 받는 Gemini 키. 배포 워크플로가 GitHub Secret 에서 서버 .env 로 채운다.
   # 비어 있으면 Gemini 를 부르지 않고 한글 제목 곡만 대기열에 넣는다.
   GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  # 신고된 노래 영상의 재생 가능 여부를 확인하고 대체 영상을 찾는 YouTube Data API v3 키.
+  # 비어 있으면 자동 영상 교체를 건너뛰고 수동 확인 알림으로 넘긴다.
+  YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
   # Redis 도 전용 호스트에 있습니다.
   REDIS_HOST: ${REDIS_HOST}
   REDIS_PORT: ${REDIS_PORT}
