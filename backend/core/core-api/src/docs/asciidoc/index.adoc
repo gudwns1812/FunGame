@@ -82,3 +82,6 @@ operation::admin-report-status[snippets='path-parameters,http-request,request-bo
 
 === 자동 수정 되돌리기
 operation::admin-report-auto-fix-rollback[snippets='path-parameters,http-request,http-response']
+
+=== 미처리 신고 일괄 자동 수정
+operation::admin-report-auto-fix-pending[snippets='http-request,http-response,response-body']

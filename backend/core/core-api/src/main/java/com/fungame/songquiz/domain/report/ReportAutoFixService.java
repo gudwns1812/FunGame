@@ -88,7 +88,7 @@ public class ReportAutoFixService {
         YoutubeVideoStatus currentStatus = currentStatuses.get().get(currentVideoLink);
         if (currentStatus != null && currentStatus.isPlayableInKr()) {
             return autoFixWriter.markNoIssueAndResolve(
-                    claim.autoFixId(), report.getId(), "YouTube API 확인 결과 정상 재생 가능한 영상이다");
+                    claim.autoFixId(), report.getId(), song.id(), "YouTube API 확인 결과 정상 재생 가능한 영상이다");
         }
 
         String brokenReason = currentStatus == null
@@ -190,6 +190,10 @@ public class ReportAutoFixService {
         return type == ReportAutoFixType.VIDEO
                 ? youtubeDataClient.isConfigured()
                 : geminiSongReviewer.isConfigured();
+    }
+
+    public static boolean isEligible(Report report) {
+        return targetTypeOf(report).isPresent();
     }
 
     private static Optional<ReportAutoFixType> targetTypeOf(Report report) {

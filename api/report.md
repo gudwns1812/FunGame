@@ -174,3 +174,11 @@
 | :--- | :--- | :--- |
 | **`R006`** | 404 Not Found | 해당 신고에 되돌릴 자동 수정 이력이 없습니다. |
 | **`R007`** | 409 Conflict | 이미 되돌렸거나 `APPLIED` 상태가 아니거나, 영상 링크 중복 등으로 복원할 수 없습니다. |
+
+### 5.5 미처리 신고 일괄 자동 수정
+
+- **Method**: `POST`
+- **Path**: `/api/admin/reports/auto-fix/pending`
+- **Response Data**: `{ "queuedCount": 5 }`
+
+현재 `OPEN` 상태인 `SONG` 대상 신고(`CONTENT_NOT_SHOWN` · `HINT_WRONG` · `ANSWER_WRONG`)를 `(contentId, reason)` 기준으로 중복 제거한 뒤 비동기 배치로 순서대로 자동 검증 · 수정합니다. 쿨다운(24시간)과 일일 한도(YouTube 30 · Gemini 30)가 동일하게 적용되며, 처리 결과는 건마다 디스코드로 전달됩니다.

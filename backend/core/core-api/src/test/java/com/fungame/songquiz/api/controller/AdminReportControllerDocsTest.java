@@ -253,4 +253,24 @@ class AdminReportControllerDocsTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error.code").value("R007"));
     }
+
+    @Test
+    @DisplayName("기존 OPEN 신고를 일괄 자동 수정 큐에 올리는 API")
+    void processPendingAutoFixes() throws Exception {
+        given(reportService.processPendingAutoFixes()).willReturn(5);
+
+        mockMvc.perform(post("/api/admin/reports/auto-fix/pending"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value("SUCCESS"))
+                .andExpect(jsonPath("$.data.queuedCount").value(5))
+                .andDo(document("admin-report-auto-fix-pending",
+                        responseFields(
+                                fieldWithPath("result").description("응답 결과 (SUCCESS/FAIL)"),
+                                fieldWithPath("data.queuedCount").description("비동기 자동 수정 대상에 오른 신고 건수 (같은 곡 · 사유 중복 제거)"),
+                                fieldWithPath("error").description("에러 정보 (성공 시 null)")
+                        )
+                ));
+
+        verify(reportService).processPendingAutoFixes();
+    }
 }

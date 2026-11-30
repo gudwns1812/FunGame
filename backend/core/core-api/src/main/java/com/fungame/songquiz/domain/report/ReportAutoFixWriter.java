@@ -152,11 +152,10 @@ public class ReportAutoFixWriter {
     }
 
     @Transactional
-    public ReportAutoFixOutcome markNoIssueAndResolve(Long autoFixId, Long reportId, String reason) {
+    public ReportAutoFixOutcome markNoIssueAndResolve(Long autoFixId, Long reportId, Long songId, String reason) {
         ReportAutoFixEntity autoFix = findAutoFix(autoFixId);
         autoFix.markNoIssue(reason);
-        reportRepository.findById(reportId)
-                .ifPresent(report -> report.changeStatus(ReportStatus.RESOLVED));
+        resolveOpenReports(reportId, songId, ReportReason.CONTENT_NOT_SHOWN);
 
         return toOutcome(autoFix);
     }

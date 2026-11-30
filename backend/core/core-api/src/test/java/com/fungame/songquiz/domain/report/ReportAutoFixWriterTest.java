@@ -127,15 +127,18 @@ class ReportAutoFixWriterTest {
     }
 
     @Test
-    @DisplayName("정상 영상 확인(NO_ISSUE) 시 곡을 수정하지 않고 해당 신고만 RESOLVED 로 바꾼다.")
+    @DisplayName("정상 영상 확인(NO_ISSUE) 시 곡을 수정하지 않고 같은 곡 · 사유의 OPEN 신고들을 RESOLVED 로 바꾼다.")
     void marksNoIssueAndResolvesReport() {
         ReportEntity reportEntity = reportEntity(ReportReason.CONTENT_NOT_SHOWN);
         ReportAutoFixEntity autoFix = ReportAutoFixEntity.inProgress(
                 reportEntity, SONG_ID, ReportAutoFixType.VIDEO, "oldVideo001", NOW);
         given(autoFixRepository.findById(AUTO_FIX_ID)).willReturn(Optional.of(autoFix));
+        given(reportRepository.findAllByContentIdAndReasonAndStatus(
+                SONG_ID, ReportReason.CONTENT_NOT_SHOWN, ReportStatus.OPEN))
+                .willReturn(List.of(reportEntity));
         given(reportRepository.findById(REPORT_ID)).willReturn(Optional.of(reportEntity));
 
-        ReportAutoFixOutcome outcome = writer.markNoIssueAndResolve(AUTO_FIX_ID, REPORT_ID, "정상 영상");
+        ReportAutoFixOutcome outcome = writer.markNoIssueAndResolve(AUTO_FIX_ID, REPORT_ID, SONG_ID, "정상 영상");
 
         assertThat(outcome.status()).isEqualTo(ReportAutoFixStatus.NO_ISSUE);
         assertThat(reportEntity.getStatus()).isEqualTo(ReportStatus.RESOLVED);

@@ -103,7 +103,8 @@ class ReportAutoFixServiceTest {
         ReportAutoFixOutcome noIssue = new ReportAutoFixOutcome(
                 AUTO_FIX_ID, ReportAutoFixType.VIDEO, ReportAutoFixStatus.NO_ISSUE,
                 OLD_VIDEO, null, "YouTube API 확인 결과 정상 재생 가능한 영상이다");
-        given(autoFixWriter.markNoIssueAndResolve(eq(AUTO_FIX_ID), eq(REPORT_ID), any())).willReturn(noIssue);
+        given(autoFixWriter.markNoIssueAndResolve(eq(AUTO_FIX_ID), eq(REPORT_ID), eq(SONG_ID), any()))
+                .willReturn(noIssue);
 
         Optional<ReportAutoFixOutcome> result = service.tryAutoFix(report);
 

@@ -4,6 +4,7 @@ import com.fungame.songquiz.api.controller.request.ReportCommentRequest;
 import com.fungame.songquiz.api.controller.request.ReportStatusRequest;
 import com.fungame.songquiz.api.controller.response.AdminReportResponse;
 import com.fungame.songquiz.api.controller.response.ApiResponse;
+import com.fungame.songquiz.api.controller.response.AutoFixPendingResponse;
 import com.fungame.songquiz.domain.member.MemberAdapter;
 import com.fungame.songquiz.domain.report.ReportAutoFixService;
 import com.fungame.songquiz.domain.report.ReportService;
@@ -56,5 +57,10 @@ public class AdminReportController {
         reportAutoFixService.rollback(reportId);
 
         return ApiResponse.success();
+    }
+
+    @PostMapping("/auto-fix/pending")
+    public ApiResponse<AutoFixPendingResponse> processPendingAutoFixes() {
+        return ApiResponse.success(new AutoFixPendingResponse(reportService.processPendingAutoFixes()));
     }
 }

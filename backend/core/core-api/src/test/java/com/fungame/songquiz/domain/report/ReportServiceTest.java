@@ -358,6 +358,30 @@ class ReportServiceTest {
         assertThat(captor.getValue().getStatus()).isEqualTo(ReportStatus.RESOLVED);
     }
 
+    @Test
+    @DisplayName("미처리 신고 일괄 자동 수정은 대상 SONG 신고만 같은 곡 · 사유로 중복 제거해 비동기 배치로 넘긴다.")
+    void processesPendingAutoFixes() {
+        Report songVideo1 = Report.restore(1L, MEMBER_ID, "신고자1", ReportSource.IN_GAME,
+                ReportReason.CONTENT_NOT_SHOWN, null,
+                new ReportContext(GameType.SONG, "KPOP", SONG_ID, ROOM_ID, 1, 1, VIDEO_LINK, "정답", "힌트"),
+                ReportStatus.OPEN, LocalDateTime.of(2026, 8, 18, 0, 0), List.of());
+        Report songVideoDuplicate = Report.restore(2L, 2L, "신고자2", ReportSource.IN_GAME,
+                ReportReason.CONTENT_NOT_SHOWN, null,
+                new ReportContext(GameType.SONG, "KPOP", SONG_ID, ROOM_ID, 1, 1, VIDEO_LINK, "정답", "힌트"),
+                ReportStatus.OPEN, LocalDateTime.of(2026, 8, 18, 0, 1), List.of());
+        Report songHint = storedReport();
+        Report lobbyEtc = Report.restore(3L, MEMBER_ID, "신고자3", ReportSource.LOBBY,
+                ReportReason.ETC, "기타", ReportContext.outsideGame(null, GameType.SONG),
+                ReportStatus.OPEN, LocalDateTime.of(2026, 8, 18, 0, 2), List.of());
+        given(reportReader.findAll(ReportStatus.OPEN))
+                .willReturn(List.of(songVideo1, songVideoDuplicate, songHint, lobbyEtc));
+
+        int queued = reportService.processPendingAutoFixes();
+
+        assertThat(queued).isEqualTo(2);
+        verify(reportPostProcessor).processBatch(List.of(songVideo1, songHint));
+    }
+
     private static Report storedReport() {
         return Report.restore(REPORT_ID, MEMBER_ID, "신고자", ReportSource.IN_GAME, ReportReason.HINT_WRONG, null,
                 new ReportContext(GameType.SONG, "KPOP", SONG_ID, ROOM_ID, 1, 1, VIDEO_LINK, "정답", "힌트"),
