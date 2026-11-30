@@ -1,6 +1,7 @@
 package com.fungame.songquiz.api.controller;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
@@ -18,8 +19,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fungame.songquiz.api.ApiControllerAdvice;
 import com.fungame.songquiz.domain.member.MemberAdapter;
 import com.fungame.songquiz.domain.report.Report;
+import com.fungame.songquiz.domain.report.ReportAutoFixService;
 import com.fungame.songquiz.domain.report.ReportComment;
 import com.fungame.songquiz.domain.report.ReportContext;
 import com.fungame.songquiz.domain.report.ReportService;
@@ -28,6 +31,8 @@ import com.fungame.songquiz.enums.ReportReason;
 import com.fungame.songquiz.enums.ReportSource;
 import com.fungame.songquiz.enums.ReportStatus;
 import com.fungame.songquiz.support.MemberFixture;
+import com.fungame.songquiz.support.error.CoreException;
+import com.fungame.songquiz.support.error.ErrorType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -56,11 +61,13 @@ class AdminReportControllerDocsTest {
 
     private MockMvc mockMvc;
     private final ReportService reportService = mock(ReportService.class);
+    private final ReportAutoFixService reportAutoFixService = mock(ReportAutoFixService.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp(RestDocumentationContextProvider restDocumentation) {
-        this.mockMvc = MockMvcBuilders.standaloneSetup(new AdminReportController(reportService))
+        this.mockMvc = MockMvcBuilders.standaloneSetup(new AdminReportController(reportService, reportAutoFixService))
+                .setControllerAdvice(new ApiControllerAdvice())
                 .apply(documentationConfiguration(restDocumentation))
                 .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
                     @Override
@@ -203,5 +210,47 @@ class AdminReportControllerDocsTest {
                 ));
 
         verify(reportService).changeStatus(REPORT_ID, ReportStatus.RESOLVED);
+    }
+
+    @Test
+    @DisplayName("자동 수정을 되돌리는 API")
+    void rollbackAutoFix() throws Exception {
+        mockMvc.perform(post("/api/admin/reports/{reportId}/auto-fix/rollback", REPORT_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value("SUCCESS"))
+                .andDo(document("admin-report-auto-fix-rollback",
+                        pathParameters(
+                                parameterWithName("reportId").description("자동 수정을 되돌릴 신고 번호")
+                        ),
+                        responseFields(
+                                fieldWithPath("result").description("응답 결과 (SUCCESS/FAIL)"),
+                                fieldWithPath("data").type(JsonFieldType.NULL).description("본문 없음"),
+                                fieldWithPath("error").description("에러 정보 (성공 시 null)")
+                        )
+                ));
+
+        verify(reportAutoFixService).rollback(REPORT_ID);
+    }
+
+    @Test
+    @DisplayName("자동 수정 이력이 없으면 404 R006 을 반환한다.")
+    void rollbackAutoFixNotFound() throws Exception {
+        willThrow(new CoreException(ErrorType.AUTO_FIX_NOT_FOUND))
+                .given(reportAutoFixService).rollback(REPORT_ID);
+
+        mockMvc.perform(post("/api/admin/reports/{reportId}/auto-fix/rollback", REPORT_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("R006"));
+    }
+
+    @Test
+    @DisplayName("되돌릴 수 없는 상태면 409 R007 을 반환한다.")
+    void rollbackAutoFixConflict() throws Exception {
+        willThrow(new CoreException(ErrorType.AUTO_FIX_ROLLBACK_CONFLICT))
+                .given(reportAutoFixService).rollback(REPORT_ID);
+
+        mockMvc.perform(post("/api/admin/reports/{reportId}/auto-fix/rollback", REPORT_ID))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("R007"));
     }
 }

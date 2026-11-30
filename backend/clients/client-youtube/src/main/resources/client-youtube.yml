@@ -1,0 +1,6 @@
+client:
+  youtube:
+    # 신고된 노래 영상의 재생 가능 여부를 확인하고 대체 영상을 찾는 데 쓴다.
+    # 이 저장소는 public 이라 기본값을 두지 않는다. 서버 .env 의 YOUTUBE_API_KEY 로만 주입된다.
+    # 비어 있으면 YouTube API 호출을 건너뛰고 수동 확인 알림으로 넘긴다.
+    api-key: ${YOUTUBE_API_KEY:}

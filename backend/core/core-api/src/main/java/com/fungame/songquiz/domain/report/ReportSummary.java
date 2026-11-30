@@ -1,5 +1,6 @@
 package com.fungame.songquiz.domain.report;
 
+import com.fungame.songquiz.enums.ReportAutoFixType;
 import com.fungame.songquiz.enums.ReportReason;
 
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ public record ReportSummary(
         List<Line> lines
 ) {
 
+    private static final String YOUTUBE_SHORT_URL = "https://youtu.be/";
+
     public record Line(
             String name,
             String value
@@ -17,7 +20,14 @@ public record ReportSummary(
     }
 
     public static ReportSummary of(Report report) {
-        return new ReportSummary(titleOf(report.getReason()), linesOf(report));
+        return of(report, null);
+    }
+
+    public static ReportSummary of(Report report, ReportAutoFixOutcome outcome) {
+        String baseTitle = titleOf(report.getReason());
+        String title = outcome == null ? baseTitle : outcome.badge() + " " + baseTitle;
+
+        return new ReportSummary(title, linesOf(report, outcome));
     }
 
     private static String titleOf(ReportReason reason) {
@@ -30,7 +40,7 @@ public record ReportSummary(
         };
     }
 
-    private static List<Line> linesOf(Report report) {
+    private static List<Line> linesOf(Report report, ReportAutoFixOutcome outcome) {
         ReportContext context = report.getContext();
         List<Line> lines = new ArrayList<>();
 
@@ -47,7 +57,26 @@ public record ReportSummary(
         addLine(lines, "힌트", context.hint());
         addLine(lines, "직접 작성", report.getDetail());
 
+        if (outcome != null) {
+            addLine(lines, "자동 처리", outcome.statusLabel());
+            addLine(lines, "자동 수정 번호", outcome.autoFixId());
+            addLine(lines, "변경 전", formatFixValue(outcome.fixType(), outcome.beforeValue()));
+            addLine(lines, "변경 후", formatFixValue(outcome.fixType(), outcome.afterValue()));
+            addLine(lines, "판단 사유", outcome.reason());
+        }
+
         return List.copyOf(lines);
+    }
+
+    private static String formatFixValue(ReportAutoFixType fixType, String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        if (fixType == ReportAutoFixType.VIDEO && !value.startsWith("http")) {
+            return YOUTUBE_SHORT_URL + value;
+        }
+
+        return value;
     }
 
     private static String roundOf(ReportContext context) {

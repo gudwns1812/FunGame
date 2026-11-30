@@ -23,7 +23,7 @@ public class ReportService {
     private final GameSessionManager gameSessionManager;
     private final ReportReader reportReader;
     private final ReportWriter reportWriter;
-    private final ReportNotifier reportNotifier;
+    private final ReportPostProcessor reportPostProcessor;
     private final Clock clock;
 
     public void receive(Long memberId, ReportCommand command) {
@@ -37,7 +37,7 @@ public class ReportService {
         Long reportId = reportWriter.append(report);
 
         if (!alreadyFiled) {
-            reportNotifier.notifyReport(report.withId(reportId));
+            reportPostProcessor.process(report.withId(reportId));
         }
     }
 

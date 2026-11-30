@@ -63,7 +63,7 @@ class ReportServiceTest {
     private ReportWriter reportWriter;
 
     @Mock
-    private ReportNotifier reportNotifier;
+    private ReportPostProcessor reportPostProcessor;
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-08-18T00:00:00Z"), ZoneOffset.UTC);
 
@@ -72,7 +72,7 @@ class ReportServiceTest {
     @BeforeEach
     void setUp() {
         reportService = new ReportService(gameRoomManager, gameSessionManager, reportReader, reportWriter,
-                reportNotifier, clock);
+                reportPostProcessor, clock);
     }
 
     private static GameSession songSession() {
@@ -95,7 +95,7 @@ class ReportServiceTest {
 
     private Report notifiedReport() {
         ArgumentCaptor<Report> captor = ArgumentCaptor.forClass(Report.class);
-        verify(reportNotifier).notifyReport(captor.capture());
+        verify(reportPostProcessor).process(captor.capture());
 
         return captor.getValue();
     }
@@ -294,7 +294,7 @@ class ReportServiceTest {
         reportService.receive(MEMBER_ID, inGameCommand(ReportReason.HINT_WRONG, null));
 
         verify(reportWriter).append(any());
-        verify(reportNotifier, never()).notifyReport(any());
+        verify(reportPostProcessor, never()).process(any());
     }
 
     @Test
@@ -303,7 +303,7 @@ class ReportServiceTest {
         reportService.receive(MEMBER_ID, lobbyCommand("또 튕겨요"));
 
         verify(reportReader, never()).existsSameReport(any(), any(), any());
-        verify(reportNotifier).notifyReport(any());
+        verify(reportPostProcessor).process(any());
     }
 
     @Test

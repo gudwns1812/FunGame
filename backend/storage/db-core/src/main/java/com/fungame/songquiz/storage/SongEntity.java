@@ -78,4 +78,16 @@ public class SongEntity {
         this.answers = quiz.answers();
         this.hint = quiz.hint();
     }
+
+    public void changeVideoLink(String videoLink) {
+        this.videoLink = videoLink;
+    }
+
+    public void changeHint(String hint) {
+        this.hint = hint;
+    }
+
+    public void changeAnswers(List<String> answers) {
+        this.answers = answers;
+    }
 }

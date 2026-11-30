@@ -161,3 +161,16 @@
 ```
 
 `OPEN` 과 `RESOLVED` 사이를 왕복할 수 있습니다. **왜 그렇게 처리했는지는 상태가 아니라 답변 문장이 말합니다.**
+
+### 5.4 자동 수정 되돌리기
+
+- **Method**: `POST`
+- **Path**: `/api/admin/reports/{reportId}/auto-fix/rollback`
+- **Response Data**: 없음 (`null`)
+
+`SONG` 신고(`CONTENT_NOT_SHOWN` · `HINT_WRONG` · `ANSWER_WRONG`)에 대해 자동 수정이 적용된 경우(`APPLIED`), 수정 직전 값(`before_value`)으로 곡 정보를 되돌리고 해당 신고 상태를 `OPEN` 으로 복원합니다.
+
+| 코드 | HTTP | 언제 |
+| :--- | :--- | :--- |
+| **`R006`** | 404 Not Found | 해당 신고에 되돌릴 자동 수정 이력이 없습니다. |
+| **`R007`** | 409 Conflict | 이미 되돌렸거나 `APPLIED` 상태가 아니거나, 영상 링크 중복 등으로 복원할 수 없습니다. |

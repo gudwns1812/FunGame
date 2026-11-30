@@ -5,6 +5,7 @@ import com.fungame.songquiz.api.controller.request.ReportStatusRequest;
 import com.fungame.songquiz.api.controller.response.AdminReportResponse;
 import com.fungame.songquiz.api.controller.response.ApiResponse;
 import com.fungame.songquiz.domain.member.MemberAdapter;
+import com.fungame.songquiz.domain.report.ReportAutoFixService;
 import com.fungame.songquiz.domain.report.ReportService;
 import com.fungame.songquiz.enums.ReportStatus;
 import java.util.List;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminReportController {
 
     private final ReportService reportService;
+    private final ReportAutoFixService reportAutoFixService;
 
     @GetMapping
     public ApiResponse<List<AdminReportResponse>> findReports(
@@ -45,6 +47,13 @@ public class AdminReportController {
     public ApiResponse<Void> changeStatus(@PathVariable Long reportId,
                                           @RequestBody ReportStatusRequest request) {
         reportService.changeStatus(reportId, request.status());
+
+        return ApiResponse.success();
+    }
+
+    @PostMapping("/{reportId}/auto-fix/rollback")
+    public ApiResponse<Void> rollbackAutoFix(@PathVariable Long reportId) {
+        reportAutoFixService.rollback(reportId);
 
         return ApiResponse.success();
     }
